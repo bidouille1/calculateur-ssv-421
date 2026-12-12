@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculateur SSV 421</title>
+<meta name="description" content="Calculateur de salage sous vide (méthode 4-2-1) pour charcuterie et poisson séchés maison. On choisit l’animal puis le morceau, on saisit le poids et l’épaisseur, et la page donne sel, sucre, aromates modifiables, durée de salage et poids d’arrivée. Page claire, rouge charcuterie.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16100f);--ink:light-dark(#1b1514,#f3ecea);--mut:light-dark(#6b5f5c,#b9aca8);--red:light-dark(#7a1626,#e0707f);--redbg:light-dark(#7a1626,#4a0f19);--line:light-dark(#e7dfdc,#3a2e2c);--card:light-dark(#faf6f5,#211816);--warn:light-dark(#fff3d6,#3a2c0c);--warnk:light-dark(#6a4b00,#f2cf7a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{background:var(--redbg);color:#fff;padding-block:clamp(20px,3vw,36px)}
+h1{font:800 clamp(30px,5vw,48px)/1.05 Archivo,sans-serif;margin:0 0 6px}
+header p{margin:0;opacity:.85;max-width:60ch}
+h2{font:800 22px/1.2 Archivo,sans-serif;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:clamp(20px,3vw,40px);align-items:start}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
+.prod{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:18px}
+.prod button{min-height:52px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;font:600 15px Inter,sans-serif;cursor:pointer;padding:6px}
+.prod button[aria-pressed=true]{border-color:var(--red);background:var(--red);color:var(--bg)}
+label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+input{width:100%;min-height:44px;font:16px Inter,sans-serif;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+input:focus,button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+small,.hint{color:var(--mut);font-size:13px}
+.label{border:2px solid var(--ink);border-radius:14px;padding:clamp(16px,2.5vw,28px);background:var(--card)}
+.big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:18px}
+.big div{border-top:3px solid var(--red);padding-top:8px}
+.big b{display:block;font:800 clamp(28px,4vw,40px)/1 Archivo,sans-serif;color:var(--red)}
+.big span{font-size:14px;color:var(--mut)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td,th{padding:7px 4px;border-bottom:1px solid var(--line);text-align:left}
+td.n,th.n{text-align:right;white-space:nowrap}
+.target{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:baseline;margin:18px 0 6px;padding:14px 0;border-block:2px solid var(--ink)}
+.target b{font:800 clamp(30px,4.5vw,44px)/1 Archivo,sans-serif}
+.bar{height:14px;background:var(--line);border-radius:7px;overflow:hidden;margin:8px 0 4px}
+.bar i{display:block;height:100%;background:var(--red)}
+ol{padding-left:22px;margin:8px 0 0}ol li{margin:6px 0}
+.prod.cuts{grid-template-columns:repeat(2,minmax(0,1fr))}
+.prod button{overflow-wrap:break-word}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}.chk input{width:22px;min-height:22px;flex:none}
+select{width:100%;min-height:44px;font:16px Inter,sans-serif;padding:8px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer}
+.x{width:44px;min-height:44px;border:0;background:none;color:var(--red);font-size:22px;cursor:pointer}
+.tools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:10px}
+.tools button{min-height:44px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:600 14px Inter,sans-serif;padding:0 12px;cursor:pointer}
+a{color:var(--red)}
+.warn{background:var(--warn);color:var(--warnk);border-radius:10px;padding:12px 14px;margin-top:16px;font-size:15px}
+.warn:empty{display:none}
+.warn ul{margin:6px 0 0;padding-left:20px}
+.src a{color:var(--red)}
+.src li{margin:4px 0}
+.cave{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:600px){.cave,.big{grid-template-columns:minmax(0,1fr)}.row3{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.cave b{font:800 26px Archivo,sans-serif;color:var(--red);display:block}
+footer{border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<h1>Calculateur SSV 421</h1>
+<p>Salage sous vide : 4 % de sel, 2 % de sucre, 1 % d’aromates, calculés sur le poids de ta pièce.</p>
+</div></header>
+
+<main class="band"><div class="wrap grid">
+<section>
+<h2>Ta pièce</h2>
+<div class="prod" id="ani" role="group" aria-label="Animal"></div>
+<label>Morceau</label>
+<div class="prod cuts" id="cut" role="group" aria-label="Morceau"></div>
+<div class="row">
+<div><label for="poids">Poids initial (g)</label><input id="poids" type="number" inputmode="decimal" min="1" step="1"></div>
+<div><label for="ep">Épaisseur (cm)</label><input id="ep" type="number" inputmode="decimal" min="0.5" step="0.5"></div>
+</div>
+<label class="chk"><input id="deja" type="checkbox">Ma pièce est déjà salée (par exemple avant fumage)</label>
+<label>Dosages (% du poids)</label>
+<div class="row3">
+<div><input id="sel" type="number" inputmode="decimal" step="0.1" min="0" aria-label="Sel en %"><small>sel</small></div>
+<div><input id="suc" type="number" inputmode="decimal" step="0.1" min="0" aria-label="Sucre en %"><small>sucre</small></div>
+<div><input id="epi" type="number" inputmode="decimal" step="0.1" min="0" aria-label="Aromates en %"><small>aromates</small></div>
+</div>
+<label for="perte">Perte de poids visée (%)</label>
+<input id="perte" type="number" inputmode="decimal" step="1" min="5" max="60">
+<p class="hint" id="perteNote"></p>
+<div class="warn" id="warn"></div>
+</section>
+
+<section class="label">
+<h2 id="tTitre">Dosage</h2>
+<div class="big">
+<div><b id="oSel">0</b><span>g de sel fin non iodé</span></div>
+<div><b id="oSuc">0</b><span>g de sucre</span></div>
+<div><b id="oEpi">0</b><span>g d’aromates</span></div>
+</div>
+<table>
+<thead><tr><th>Aromate</th><th class="n">Grammes</th><th></th></tr></thead>
+<tbody id="aro"></tbody>
+</table>
+<div class="tools"><select id="add" aria-label="Ajouter un aromate"></select><button type="button" id="reset">Mélange conseillé</button></div>
+<p class="hint" id="aroNote"></p>
+<div class="target">
+<div><small>Poids d’arrivée visé</small><br><b id="oCible">0 g</b></div>
+<div><small>Fourchette</small><br><strong id="oFour"></strong></div>
+<div><small>Salage sous vide au frigo</small><br><strong id="oDuree"></strong></div>
+</div>
+<div class="bar" aria-hidden="true"><i id="oBar"></i></div>
+<small id="oBarTxt"></small>
+<h2 style="margin-top:22px">Étapes</h2>
+<ol id="etapes"></ol>
+</section>
+</div></main>
+
+<section class="band" style="background:var(--card)"><div class="wrap">
+<h2>Où faire sécher</h2>
+<div class="cave">
+<div><b>10 à 15 °C</b>Viandes en cave, vers 75 % d’humidité (jusqu’à 85 % la première semaine).</div>
+<div><b>Vers 5 °C</b>Poissons au frigo : c’est ainsi que procède la recette de thon consultée, pas dans une cave à 12 °C.</div>
+<div><b>Pesée</b>Chaque semaine : le poids dit quand c’est prêt, pas la date.</div>
+</div>
+<p class="hint">Moisissure verte ou noire, odeur d’ammoniaque ou aigre : on jette. Non proposés : poulet et dinde crus (risque de salmonelle et de campylobacter) et jambon entier avec os, qui demande une autre méthode.</p>
+</div></section>
+
+<footer class="band"><div class="wrap src">
+<h2>Sources générales</h2>
+<ul>
+<li>Méthode 4-2-1 : <a href="https://pleine-terre.fr/methode-421-charcuterie/">Pleine Terre</a>, <a href="https://ouestdelices.com/2023/03/06/viande-salee-sechee-sous-vide/">Ouest délices</a>, <a href="https://www.chasse-sous-marine.com/forums/topic/77890-fumage/">forum Chasse sous-marine</a></li>
+<li>Durée (épaisseur ÷ 2 + 1 jour) : <a href="https://maisonvinz.vincent-lebourgeois.com/la-salaison-sous-vide">Maison Vinz</a>. Avec la peau, on ne divise pas l’épaisseur, et plafonds genièvre, quatre-épices et laurier : <a href="https://www.tompress.com/articles/post/433-A-10011239-qu-est-ce-que-le-salage-sous-vide-ou-ssv.html">Tompress</a></li>
+<li>Trichine du sanglier : <a href="https://pleine-terre.fr/saucisson-gibier-maison/">Pleine Terre</a></li>
+<li>Parasites du poisson : <a href="https://www.anses.fr/fr/system/files/MIC-Fi-Anisakis.pdf">Anses</a> ; histamine : <a href="https://davar.gouv.nc/sites/default/files/atoms/files/anses_-_fiche_sur_lhistamine.pdf">fiche Anses</a></li>
+</ul>
+<p class="hint">Les dosages viennent de blogs et de forums, pas de références sanitaires.</p>
+</div></footer>
+
+<script>
+{
+const S={
+ pt:["Pleine Terre","https://pleine-terre.fr/methode-421-charcuterie/"],
+ br:["Pleine Terre, bresaola","https://pleine-terre.fr/bresaola-maison-recette/"],
+ rafa:["Le Barbecue de Rafa","https://www.lebarbecuederafa.com/comment-faire-de-la-bresaola-maison/"],
+ lomo:["Ouest délices, lomo","https://ouestdelices.com/2023/10/16/lomo-maison/"],
+ coppa:["Cook’n’Roll, coppa","https://www.cookandroll.eu/coppa.html"],
+ mag:["My Parisian Kitchen","https://www.myparisiankitchen.com/magret-de-canard-seche/"],
+ thon:["Cook’n’Roll, thon séché","https://www.cookandroll.eu/thon-seche.html"]
+};
+// plafonds en % du poids de viande (Tompress)
+const CAP={"Baies de genièvre":.1,"Quatre-épices":.05,"Laurier émietté":.03};
+const ALL=["Poivre noir","Baies roses","Piment d’Espelette","Piment doux","Paprika doux","Paprika fumé","Ail en poudre","Thym","Romarin","Origan","Herbes de Provence","Graines de fenouil","Coriandre en grains","Aneth séché","Zeste de citron séché","Panch Phoron","Baies de genièvre","Quatre-épices","Laurier émietté"];
+// n nom, e épaisseur, a aromates [nom, part], s source des aromates, q perte sourcée pour ce morceau, f fourchette, k peau
+const DB={
+ porc:{n:"Porc",c:{
+  fm:{n:"Filet mignon",e:5,a:[["Poivre noir",45],["Ail en poudre",30],["Thym",25]],s:"pt",q:1},
+  lomo:{n:"Longe (lomo)",e:8,a:[["Paprika doux",60],["Ail en poudre",25],["Origan",15]],s:"lomo",q:1},
+  ech:{n:"Échine ou épaule (coppa)",e:10,a:[["Poivre noir",40],["Piment doux",25],["Herbes de Provence",20],["Panch Phoron",15]],s:"coppa"},
+  poi:{n:"Poitrine (pancetta)",e:4,k:1,a:[["Poivre noir",40],["Paprika fumé",35],["Ail en poudre",25]],s:"pt"},
+  noix:{n:"Noix de jambon",e:8,a:[["Poivre noir",50],["Ail en poudre",20],["Thym",17],["Baies de genièvre",10],["Laurier émietté",3]]},
+  joue:{n:"Joue (guanciale)",e:4,k:1,a:[["Poivre noir",60],["Ail en poudre",20],["Romarin",20]]}}},
+ boeuf:{n:"Bœuf",c:{
+  gite:{n:"Rond de gîte (bresaola)",e:8,a:[["Graines de fenouil",50],["Poivre noir",50]],s:"rafa",q:1},
+  tende:{n:"Tende de tranche",e:7,a:[["Poivre noir",50],["Ail en poudre",20],["Thym",20],["Baies de genièvre",10]],s:"br",q:1},
+  rum:{n:"Rumsteck",e:6,a:[["Poivre noir",50],["Coriandre en grains",25],["Ail en poudre",25]]},
+  fil:{n:"Filet",e:6,a:[["Poivre noir",55],["Romarin",25],["Thym",20]]},
+  faux:{n:"Faux-filet",e:5,a:[["Poivre noir",50],["Piment d’Espelette",30],["Ail en poudre",20]]}}},
+ veau:{n:"Veau",c:{
+  noix:{n:"Noix",e:7,a:[["Poivre noir",40],["Romarin",30],["Zeste de citron séché",30]]},
+  fm:{n:"Filet mignon",e:5,a:[["Poivre noir",45],["Thym",30],["Baies roses",25]]}}},
+ can:{n:"Canard, oie",c:{
+  mag:{n:"Magret de canard",e:3,k:1,p:30,f:[30,40],a:[["Poivre noir",50],["Herbes de Provence",50]],s:"mag",q:1,w:["Le gras coule si la cave est trop chaude."]},
+  oie:{n:"Magret d’oie",e:4,k:1,p:30,a:[["Poivre noir",50],["Thym",35],["Baies de genièvre",10],["Quatre-épices",5]],w:["Le gras coule si la cave est trop chaude."]}}},
+ agn:{n:"Agneau",c:{
+  gig:{n:"Noix de gigot désossée",e:7,a:[["Romarin",35],["Ail en poudre",30],["Poivre noir",35]]},
+  fil:{n:"Filet",e:3,a:[["Thym",35],["Poivre noir",40],["Piment d’Espelette",25]]}}},
+ gib:{n:"Gibier",c:{
+  chf:{n:"Filet de chevreuil ou cerf",e:4,a:[["Poivre noir",55],["Thym",32],["Baies de genièvre",10],["Laurier émietté",3]],w:["Trichine : risque plus faible que pour le sanglier, mais venaison saine et très propre obligatoire."]},
+  chn:{n:"Noix de cuissot de chevreuil ou cerf",e:7,a:[["Poivre noir",50],["Romarin",35],["Baies de genièvre",10],["Quatre-épices",5]],w:["Trichine : risque plus faible que pour le sanglier, mais venaison saine et très propre obligatoire."]},
+  san:{n:"Filet de sanglier",e:5,a:[["Poivre noir",50],["Ail en poudre",20],["Thym",20],["Baies de genièvre",10]],w:["Trichine : ne sèche ce sanglier que si l’analyse de la carcasse est négative. Ni le sel, ni le séchage, ni le fumage, ni la congélation maison ne suffisent."]}}},
+ poi:{n:"Poisson",fish:1,c:{
+  thon:{n:"Thon",e:5,h:1,a:[["Poivre noir",95],["Quatre-épices",5]],s:"thon"},
+  thf:{n:"Thon déjà fumé",e:4,h:1,a:[["Poivre noir",45],["Graines de fenouil",30],["Zeste de citron séché",25]],w:["S’il a été salé avant le fumage, coche « déjà salée » : sinon tu doubles le sel."]},
+  bon:{n:"Bonite",e:3,h:1,a:[["Poivre noir",50],["Piment d’Espelette",25],["Zeste de citron séché",25]]},
+  maq:{n:"Filet de maquereau",e:2,h:1,k:1,a:[["Poivre noir",50],["Coriandre en grains",30],["Baies roses",20]]},
+  esp:{n:"Espadon",e:4,h:0,a:[["Poivre noir",40],["Graines de fenouil",30],["Zeste de citron séché",30]]},
+  sau:{n:"Filet de saumon",e:3,k:1,a:[["Aneth séché",50],["Poivre noir",30],["Baies roses",20]]},
+  tru:{n:"Filet de truite",e:2,k:1,a:[["Aneth séché",45],["Poivre noir",30],["Zeste de citron séché",25]]}}}
+};
+const $=id=>document.getElementById(id),K="ssv421",F=["poids","ep","sel","suc","epi","perte"];
+const copy=a=>a.map(x=>[...x]);
+let st={a:"porc",c:"fm",poids:500,ep:5,sel:4,suc:2,epi:1,perte:35,deja:false,mix:null};
+try{
+ const s=JSON.parse(localStorage.getItem(K)||"null");
+ if(s){
+  if(s.p){[s.a,s.c]={fm:["porc","fm"],mg:["can","mag"],th:["poi","thf"]}[s.p]||["porc","fm"];delete s.p}
+  if(DB[s.a]&&DB[s.a].c[s.c])st={...st,...s};
+ }
+}catch(e){}
+const cur=()=>DB[st.a].c[st.c];
+if(!Array.isArray(st.mix))st.mix=copy(cur().a);
+const g=x=>x<10?(Math.round(x*10)/10).toString().replace(".",","):Math.round(x).toString();
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const btn=(o,sel)=>Object.entries(o).map(([k,v])=>`<button type="button" data-k="${k}" aria-pressed="${k===sel}">${v.n}</button>`).join("");
+// les aromates puissants sont plafonnés, le reste se partage le solde
+function dose(w){
+ const tot=w*st.epi/100,sum=st.mix.reduce((t,m)=>t+m[1],0)||1,r={};let left=tot,soft=0;
+ for(const [n,p] of st.mix){if(CAP[n]){r[n]=Math.min(tot*p/sum,w*CAP[n]/100);left-=r[n]}else soft+=p}
+ for(const [n,p] of st.mix)if(!CAP[n])r[n]=left*p/soft;
+ return r;
+}
+function fill(){F.forEach(f=>$(f).value=st[f]);$("deja").checked=st.deja}
+function draw(){
+ const d=cur(),fish=DB[st.a].fish,w=st.poids,fr=d.f||[30,40];
+ $("ani").innerHTML=btn(DB,st.a);$("cut").innerHTML=btn(DB[st.a].c,st.c);
+ $("sel").disabled=$("suc").disabled=st.deja;
+ const sel=st.deja?0:w*st.sel/100,suc=st.deja?0:w*st.suc/100,r=dose(w),epi=Object.values(r).reduce((a,b)=>a+b,0);
+ $("tTitre").textContent=`${DB[st.a].n}, ${d.n.toLowerCase()}, ${g(w)} g`;
+ $("oSel").textContent=g(sel);$("oSuc").textContent=g(suc);$("oEpi").textContent=g(epi);
+ $("aro").innerHTML=st.mix.map(([n],i)=>`<tr><td>${esc(n)}</td><td class="n">${g(r[n])} g</td><td class="n"><button type="button" class="x" data-i="${i}" aria-label="Retirer ${esc(n)}">×</button></td></tr>`).join("");
+ $("add").innerHTML='<option value="">Ajouter un aromate…</option>'+ALL.filter(n=>!st.mix.some(m=>m[0]===n)).map(n=>`<option>${esc(n)}</option>`).join("");
+ $("aroNote").innerHTML=d.s?`Aromates repris de <a href="${S[d.s][1]}">${S[d.s][0]}</a>, proportions ajustées au 1 %.`:"Aucune recette trouvée pour ce morceau : mélange proposé par accord de cuisine, à ton goût.";
+ const pr=Math.min(Math.max(st.perte,0),90),cible=w*(1-pr/100);
+ $("oCible").textContent=`${g(cible)} g`;
+ $("oFour").textContent=`${g(w*(1-fr[1]/100))} à ${g(w*(1-fr[0]/100))} g`;
+ const j=Math.ceil((d.k?st.ep:st.ep/2)+1),jt=`${j} jour${j>1?"s":""}`;
+ $("oDuree").textContent=st.deja?"Pas de salage":jt;
+ $("oBar").style.width=`${100-pr}%`;
+ $("oBarTxt").textContent=`Il restera ${g(100-pr)} % du poids de départ (perte de ${g(pr)} %).`;
+ $("perteNote").textContent=d.q?`Repère trouvé pour ce morceau : ${fr[0]} à ${fr[1]} % de perte.`:fish?"Aucun chiffre trouvé pour ce poisson : valeur reprise des viandes, à ajuster à la texture.":"Repère général des viandes séchées (30 à 40 %), pas propre à ce morceau.";
+ const W=[...(d.w||[])];
+ if(fish){
+  W.push("Parasites : congélation à cœur à -20 °C pendant au moins 24 h avant salage (plus longtemps dans un congélateur maison). Le fumage à froid ne les tue pas.");
+  W.push("Sous vide : frigo à 4 °C maximum, sans dépasser la durée indiquée (risque de botulisme).");
+ }
+ if(d.h)W.push("Histamine : poisson très frais, froid jamais rompu. Ni la cuisson ni le séchage ne la détruisent.");
+ if(!st.deja&&st.sel<3)W.unshift("Moins de 3 % de sel : risque sanitaire signalé par Tompress.");
+ if(!st.deja&&st.sel>5)W.unshift("Plus de 5 % de sel : viande jugée immangeable par Tompress.");
+ $("warn").innerHTML=W.length?`<strong>Attention</strong><ul>${W.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:"";
+ const et=[`Pèse la pièce parée : ${g(w)} g. C’est ta référence.`];
+ if(st.deja)et.push(`Ne resale pas. Frotte la surface avec ${g(epi)} g d’aromates.`);
+ else et.push(`Mélange ${g(sel)} g de sel, ${g(suc)} g de sucre et ${g(epi)} g d’aromates. Frotte toutes les faces et mets sous vide avec tout le mélange.`,
+  `Laisse ${jt} au frigo (${d.k?"avec la peau : épaisseur + 1":"épaisseur ÷ 2 + 1"}). Retourne le sachet chaque jour.`,
+  "Sors la pièce, rince-la rapidement, sèche-la bien, puis laisse-la 24 h au frigo sur une grille.");
+ et.push(fish?"Fais sécher au frigo, vers 5 °C, dans un linge propre changé dès qu’il est humide.":"Suspends en cave, entre 10 et 15 °C. Pèse chaque semaine.",`Prêt vers ${g(cible)} g. Ensuite, sous vide au frigo pour arrêter le séchage.`);
+ $("etapes").innerHTML=et.map(x=>`<li>${esc(x)}</li>`).join("");
+ try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}
+}
+function pick(a,c){const d=DB[a].c[c];Object.assign(st,{a,c,ep:d.e,perte:d.p||35,deja:false,mix:copy(d.a)});fill();draw()}
+$("ani").addEventListener("click",e=>{const b=e.target.closest("button");if(b)pick(b.dataset.k,Object.keys(DB[b.dataset.k].c)[0])});
+$("cut").addEventListener("click",e=>{const b=e.target.closest("button");if(b)pick(st.a,b.dataset.k)});
+$("aro").addEventListener("click",e=>{const b=e.target.closest("button");if(b){st.mix.splice(+b.dataset.i,1);draw()}});
+$("add").addEventListener("change",e=>{const n=e.target.value;if(n){st.mix.push([n,CAP[n]?CAP[n]*100:25]);draw()}});
+$("reset").addEventListener("click",()=>{st.mix=copy(cur().a);draw()});
+$("deja").addEventListener("change",e=>{st.deja=e.target.checked;draw()});
+F.forEach(f=>$(f).addEventListener("input",()=>{st[f]=Math.max(parseFloat($(f).value)||0,0);draw()}));
+fill();draw();
+}
+</script>
+</body>
+</html>
