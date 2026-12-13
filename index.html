@@ -75,10 +75,12 @@ footer{border-top:1px solid var(--line)}
 <div class="prod" id="ani" role="group" aria-label="Animal"></div>
 <label>Morceau</label>
 <div class="prod cuts" id="cut" role="group" aria-label="Morceau"></div>
-<div class="row">
+<div class="row" style="align-items:end">
 <div><label for="poids">Poids initial (kg)</label><input id="poids" type="text" inputmode="decimal" autocomplete="off"></div>
-<div><label for="ep">Épaisseur (cm)</label><input id="ep" type="number" inputmode="decimal" min="0.5" step="0.5"></div>
+<div><label for="ep">Épaisseur ou diamètre maxi (cm)</label><input id="ep" type="number" inputmode="decimal" min="0.5" step="0.5"></div>
 </div>
+<label class="chk"><input id="peau" type="checkbox">Avec peau, couenne ou couche de gras</label>
+<p class="hint" id="epNote"></p>
 <label class="chk"><input id="deja" type="checkbox">Ma pièce est déjà salée (par exemple avant fumage)</label>
 <label>Dosages (% du poids)</label>
 <div class="row3">
@@ -131,7 +133,7 @@ footer{border-top:1px solid var(--line)}
 <h2>Sources générales</h2>
 <ul>
 <li>Méthode 4-2-1 : <a href="https://pleine-terre.fr/methode-421-charcuterie/">Pleine Terre</a>, <a href="https://ouestdelices.com/2023/03/06/viande-salee-sechee-sous-vide/">Ouest délices</a>, <a href="https://www.chasse-sous-marine.com/forums/topic/77890-fumage/">forum Chasse sous-marine</a></li>
-<li>Durée (épaisseur ÷ 2 + 1 jour) : <a href="https://maisonvinz.vincent-lebourgeois.com/la-salaison-sous-vide">Maison Vinz</a>. Avec la peau, on ne divise pas l’épaisseur, et plafonds genièvre, quatre-épices et laurier : <a href="https://www.tompress.com/articles/post/433-A-10011239-qu-est-ce-que-le-salage-sous-vide-ou-ssv.html">Tompress</a></li>
+<li>Durée (rayon au plus épais + 1 jour) : <a href="https://maisonvinz.vincent-lebourgeois.com/la-salaison-sous-vide">Maison Vinz</a>. Avec la peau, on ne divise pas l’épaisseur, et plafonds genièvre, quatre-épices et laurier : <a href="https://www.tompress.com/articles/post/433-A-10011239-qu-est-ce-que-le-salage-sous-vide-ou-ssv.html">Tompress</a></li>
 <li>Trichine du sanglier : <a href="https://pleine-terre.fr/saucisson-gibier-maison/">Pleine Terre</a></li>
 <li>Parasites du poisson : <a href="https://www.anses.fr/fr/system/files/MIC-Fi-Anisakis.pdf">Anses</a> ; histamine : <a href="https://davar.gouv.nc/sites/default/files/atoms/files/anses_-_fiche_sur_lhistamine.pdf">fiche Anses</a></li>
 </ul>
@@ -200,6 +202,7 @@ try{
  }
 }catch(e){}
 const cur=()=>DB[st.a].c[st.c];
+if(typeof st.peau!=="boolean")st.peau=!!cur().k;
 if(!Array.isArray(st.mix))st.mix=copy(cur().a);
 const g=x=>x<10?(Math.round(x*10)/10).toString().replace(".",","):Math.round(x).toString();
 const gr=x=>x.toLocaleString("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -215,7 +218,7 @@ function dose(w){
  for(const [n,p] of st.mix)if(!CAP[n])r[n]=left*p/soft;
  return r;
 }
-function fill(){F.forEach(f=>$(f).value=f==="poids"?kg(st.poids):st[f]);$("deja").checked=st.deja}
+function fill(){F.forEach(f=>$(f).value=f==="poids"?kg(st.poids):st[f]);$("deja").checked=st.deja;$("peau").checked=st.peau}
 function draw(){
  const d=cur(),fish=DB[st.a].fish,w=st.poids,fr=d.f||[30,40];
  $("ani").innerHTML=btn(DB,st.a);$("cut").innerHTML=btn(DB[st.a].c,st.c);
@@ -229,7 +232,9 @@ function draw(){
  const pr=Math.min(Math.max(st.perte,0),90),cible=w*(1-pr/100);
  $("oCible").textContent=`${kg(cible)} kg`;
  $("oFour").textContent=`${kg(w*(1-fr[1]/100))} à ${kg(w*(1-fr[0]/100))} kg`;
- const j=Math.ceil((d.k?st.ep:st.ep/2)+1),jt=`${j} jour${j>1?"s":""}`;
+ const j=Math.ceil((st.peau?st.ep:st.ep/2)+1),jt=`${j} jour${j>1?"s":""}`;
+ const c1=x=>x.toLocaleString("fr-FR",{maximumFractionDigits:2}),regle=st.peau?`épaisseur entière ${c1(st.ep)} cm + 1 jour`:`rayon ${c1(st.ep/2)} cm + 1 jour`;
+ $("epNote").textContent=st.deja?"Pièce déjà salée : pas de nouveau salage.":`Mesure la partie la plus épaisse. Salage : ${regle}${Number.isInteger(st.peau?st.ep:st.ep/2)?"":", arrondi au jour supérieur"} = ${jt}.${st.peau?" La peau et le gras freinent le sel : il entre surtout par l’autre face.":""}`;
  $("oDuree").textContent=st.deja?"Pas de salage":jt;
  $("oBar").style.width=`${100-pr}%`;
  $("oBarTxt").textContent=`Il restera ${g(100-pr)} % du poids de départ (perte de ${g(pr)} %).`;
@@ -247,18 +252,19 @@ function draw(){
  const et=[`Pèse la pièce parée : ${kg(w)} kg. C’est ta référence.`];
  if(st.deja)et.push(`Ne resale pas. Frotte la surface avec ${gr(epi)} g d’aromates.`);
  else et.push(`Mélange ${gr(sel)} g de sel, ${gr(suc)} g de sucre et ${gr(epi)} g d’aromates. Frotte toutes les faces et mets sous vide avec tout le mélange.`,
-  `Laisse ${jt} au frigo (${d.k?"avec la peau : épaisseur + 1":"épaisseur ÷ 2 + 1"}). Retourne le sachet chaque jour.`,
+  `Laisse ${jt} au frigo (${regle}). Retourne le sachet chaque jour.`,
   "Sors la pièce, rince-la rapidement, sèche-la bien, puis laisse-la 24 h au frigo sur une grille.");
  et.push(fish?"Fais sécher au frigo, vers 5 °C, dans un linge propre changé dès qu’il est humide.":"Suspends en cave, entre 10 et 15 °C. Pèse chaque semaine.",`Prêt vers ${kg(cible)} kg. Ensuite, sous vide au frigo pour arrêter le séchage.`);
  $("etapes").innerHTML=et.map(x=>`<li>${esc(x)}</li>`).join("");
  try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}
 }
-function pick(a,c){const d=DB[a].c[c];Object.assign(st,{a,c,ep:d.e,perte:d.p||35,deja:false,mix:copy(d.a)});fill();draw()}
+function pick(a,c){const d=DB[a].c[c];Object.assign(st,{a,c,ep:d.e,perte:d.p||35,deja:false,peau:!!d.k,mix:copy(d.a)});fill();draw()}
 $("ani").addEventListener("click",e=>{const b=e.target.closest("button");if(b)pick(b.dataset.k,Object.keys(DB[b.dataset.k].c)[0])});
 $("cut").addEventListener("click",e=>{const b=e.target.closest("button");if(b)pick(st.a,b.dataset.k)});
 $("aro").addEventListener("click",e=>{const b=e.target.closest("button");if(b){st.mix.splice(+b.dataset.i,1);draw()}});
 $("add").addEventListener("change",e=>{const n=e.target.value;if(n){st.mix.push([n,CAP[n]?CAP[n]*100:25]);draw()}});
 $("reset").addEventListener("click",()=>{st.mix=copy(cur().a);draw()});
+$("peau").addEventListener("change",e=>{st.peau=e.target.checked;draw()});
 $("deja").addEventListener("change",e=>{st.deja=e.target.checked;draw()});
 F.forEach(f=>$(f).addEventListener("input",()=>{st[f]=num($(f).value)*(f==="poids"?1000:1);draw()}));
 $("poids").addEventListener("focus",e=>e.target.select());
