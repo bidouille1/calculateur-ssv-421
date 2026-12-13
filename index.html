@@ -76,7 +76,7 @@ footer{border-top:1px solid var(--line)}
 <label>Morceau</label>
 <div class="prod cuts" id="cut" role="group" aria-label="Morceau"></div>
 <div class="row">
-<div><label for="poids">Poids initial (g)</label><input id="poids" type="text" inputmode="decimal" autocomplete="off"></div>
+<div><label for="poids">Poids initial (kg)</label><input id="poids" type="text" inputmode="decimal" autocomplete="off"></div>
 <div><label for="ep">Épaisseur (cm)</label><input id="ep" type="number" inputmode="decimal" min="0.5" step="0.5"></div>
 </div>
 <label class="chk"><input id="deja" type="checkbox">Ma pièce est déjà salée (par exemple avant fumage)</label>
@@ -106,7 +106,7 @@ footer{border-top:1px solid var(--line)}
 <div class="tools"><select id="add" aria-label="Ajouter un aromate"></select><button type="button" id="reset">Mélange conseillé</button></div>
 <p class="hint" id="aroNote"></p>
 <div class="target">
-<div><small>Poids d’arrivée visé</small><br><b id="oCible">0 g</b></div>
+<div><small>Poids d’arrivée visé</small><br><b id="oCible">0 kg</b></div>
 <div><small>Fourchette</small><br><strong id="oFour"></strong></div>
 <div><small>Salage sous vide au frigo</small><br><strong id="oDuree"></strong></div>
 </div>
@@ -203,6 +203,8 @@ const cur=()=>DB[st.a].c[st.c];
 if(!Array.isArray(st.mix))st.mix=copy(cur().a);
 const g=x=>x<10?(Math.round(x*10)/10).toString().replace(".",","):Math.round(x).toString();
 const gr=x=>x.toLocaleString("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2});
+// st.poids reste en grammes, affiché et saisi en kg
+const kg=x=>(x/1000).toLocaleString("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:3});
 const num=v=>Math.max(parseFloat(String(v).replace(/\s/g,"").replace(",","."))||0,0);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const btn=(o,sel)=>Object.entries(o).map(([k,v])=>`<button type="button" data-k="${k}" aria-pressed="${k===sel}">${v.n}</button>`).join("");
@@ -213,20 +215,20 @@ function dose(w){
  for(const [n,p] of st.mix)if(!CAP[n])r[n]=left*p/soft;
  return r;
 }
-function fill(){F.forEach(f=>$(f).value=f==="poids"?gr(st.poids):st[f]);$("deja").checked=st.deja}
+function fill(){F.forEach(f=>$(f).value=f==="poids"?kg(st.poids):st[f]);$("deja").checked=st.deja}
 function draw(){
  const d=cur(),fish=DB[st.a].fish,w=st.poids,fr=d.f||[30,40];
  $("ani").innerHTML=btn(DB,st.a);$("cut").innerHTML=btn(DB[st.a].c,st.c);
  $("sel").disabled=$("suc").disabled=st.deja;
  const sel=st.deja?0:w*st.sel/100,suc=st.deja?0:w*st.suc/100,r=dose(w),epi=Object.values(r).reduce((a,b)=>a+b,0);
- $("tTitre").textContent=`${DB[st.a].n}, ${d.n.toLowerCase()}, ${gr(w)} g`;
+ $("tTitre").textContent=`${DB[st.a].n}, ${d.n.toLowerCase()}, ${kg(w)} kg`;
  $("oSel").textContent=gr(sel);$("oSuc").textContent=gr(suc);$("oEpi").textContent=gr(epi);
  $("aro").innerHTML=st.mix.map(([n],i)=>`<tr><td>${esc(n)}</td><td class="n">${gr(r[n])} g</td><td class="n"><button type="button" class="x" data-i="${i}" aria-label="Retirer ${esc(n)}">×</button></td></tr>`).join("");
  $("add").innerHTML='<option value="">Ajouter un aromate…</option>'+ALL.filter(n=>!st.mix.some(m=>m[0]===n)).map(n=>`<option>${esc(n)}</option>`).join("");
  $("aroNote").innerHTML=d.s?`Aromates repris de <a href="${S[d.s][1]}">${S[d.s][0]}</a>, proportions ajustées au 1 %.`:"Aucune recette trouvée pour ce morceau : mélange proposé par accord de cuisine, à ton goût.";
  const pr=Math.min(Math.max(st.perte,0),90),cible=w*(1-pr/100);
- $("oCible").textContent=`${gr(cible)} g`;
- $("oFour").textContent=`${gr(w*(1-fr[1]/100))} à ${gr(w*(1-fr[0]/100))} g`;
+ $("oCible").textContent=`${kg(cible)} kg`;
+ $("oFour").textContent=`${kg(w*(1-fr[1]/100))} à ${kg(w*(1-fr[0]/100))} kg`;
  const j=Math.ceil((d.k?st.ep:st.ep/2)+1),jt=`${j} jour${j>1?"s":""}`;
  $("oDuree").textContent=st.deja?"Pas de salage":jt;
  $("oBar").style.width=`${100-pr}%`;
@@ -240,13 +242,14 @@ function draw(){
  if(d.h)W.push("Histamine : poisson très frais, froid jamais rompu. Ni la cuisson ni le séchage ne la détruisent.");
  if(!st.deja&&st.sel<3)W.unshift("Moins de 3 % de sel : risque sanitaire signalé par Tompress.");
  if(!st.deja&&st.sel>5)W.unshift("Plus de 5 % de sel : viande jugée immangeable par Tompress.");
+ if(w>30000)W.unshift("Plus de 30 kg : le poids se saisit en kg. Pour 500 g, tape 0,5.");
  $("warn").innerHTML=W.length?`<strong>Attention</strong><ul>${W.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:"";
- const et=[`Pèse la pièce parée : ${gr(w)} g. C’est ta référence.`];
+ const et=[`Pèse la pièce parée : ${kg(w)} kg. C’est ta référence.`];
  if(st.deja)et.push(`Ne resale pas. Frotte la surface avec ${gr(epi)} g d’aromates.`);
  else et.push(`Mélange ${gr(sel)} g de sel, ${gr(suc)} g de sucre et ${gr(epi)} g d’aromates. Frotte toutes les faces et mets sous vide avec tout le mélange.`,
   `Laisse ${jt} au frigo (${d.k?"avec la peau : épaisseur + 1":"épaisseur ÷ 2 + 1"}). Retourne le sachet chaque jour.`,
   "Sors la pièce, rince-la rapidement, sèche-la bien, puis laisse-la 24 h au frigo sur une grille.");
- et.push(fish?"Fais sécher au frigo, vers 5 °C, dans un linge propre changé dès qu’il est humide.":"Suspends en cave, entre 10 et 15 °C. Pèse chaque semaine.",`Prêt vers ${gr(cible)} g. Ensuite, sous vide au frigo pour arrêter le séchage.`);
+ et.push(fish?"Fais sécher au frigo, vers 5 °C, dans un linge propre changé dès qu’il est humide.":"Suspends en cave, entre 10 et 15 °C. Pèse chaque semaine.",`Prêt vers ${kg(cible)} kg. Ensuite, sous vide au frigo pour arrêter le séchage.`);
  $("etapes").innerHTML=et.map(x=>`<li>${esc(x)}</li>`).join("");
  try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}
 }
@@ -257,9 +260,9 @@ $("aro").addEventListener("click",e=>{const b=e.target.closest("button");if(b){s
 $("add").addEventListener("change",e=>{const n=e.target.value;if(n){st.mix.push([n,CAP[n]?CAP[n]*100:25]);draw()}});
 $("reset").addEventListener("click",()=>{st.mix=copy(cur().a);draw()});
 $("deja").addEventListener("change",e=>{st.deja=e.target.checked;draw()});
-F.forEach(f=>$(f).addEventListener("input",()=>{st[f]=num($(f).value);draw()}));
+F.forEach(f=>$(f).addEventListener("input",()=>{st[f]=num($(f).value)*(f==="poids"?1000:1);draw()}));
 $("poids").addEventListener("focus",e=>e.target.select());
-$("poids").addEventListener("blur",()=>{$("poids").value=gr(st.poids)});
+$("poids").addEventListener("blur",()=>{$("poids").value=kg(st.poids)});
 fill();draw();
 }
 </script>
