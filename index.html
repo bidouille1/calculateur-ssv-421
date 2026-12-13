@@ -33,7 +33,7 @@ small,.hint{color:var(--mut);font-size:13px}
 .label{border:2px solid var(--ink);border-radius:14px;padding:clamp(16px,2.5vw,28px);background:var(--card)}
 .big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:18px}
 .big div{border-top:3px solid var(--red);padding-top:8px}
-.big b{display:block;font:800 clamp(28px,4vw,40px)/1 Archivo,sans-serif;color:var(--red)}
+.big b{display:block;font:800 clamp(24px,3vw,36px)/1 Archivo,sans-serif;color:var(--red)}
 .big span{font-size:14px;color:var(--mut)}
 table{width:100%;border-collapse:collapse;font-size:15px}
 td,th{padding:7px 4px;border-bottom:1px solid var(--line);text-align:left}
@@ -75,7 +75,7 @@ footer{border-top:1px solid var(--line)}
 <label>Morceau</label>
 <div class="prod cuts" id="cut" role="group" aria-label="Morceau"></div>
 <div class="row">
-<div><label for="poids">Poids initial (g)</label><input id="poids" type="number" inputmode="decimal" min="1" step="1"></div>
+<div><label for="poids">Poids initial (g)</label><input id="poids" type="number" inputmode="decimal" min="1" step="any"></div>
 <div><label for="ep">Épaisseur (cm)</label><input id="ep" type="number" inputmode="decimal" min="0.5" step="0.5"></div>
 </div>
 <label class="chk"><input id="deja" type="checkbox">Ma pièce est déjà salée (par exemple avant fumage)</label>
@@ -201,6 +201,7 @@ try{
 const cur=()=>DB[st.a].c[st.c];
 if(!Array.isArray(st.mix))st.mix=copy(cur().a);
 const g=x=>x<10?(Math.round(x*10)/10).toString().replace(".",","):Math.round(x).toString();
+const gr=x=>x.toFixed(2).replace(".",",");
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const btn=(o,sel)=>Object.entries(o).map(([k,v])=>`<button type="button" data-k="${k}" aria-pressed="${k===sel}">${v.n}</button>`).join("");
 // les aromates puissants sont plafonnés, le reste se partage le solde
@@ -216,14 +217,14 @@ function draw(){
  $("ani").innerHTML=btn(DB,st.a);$("cut").innerHTML=btn(DB[st.a].c,st.c);
  $("sel").disabled=$("suc").disabled=st.deja;
  const sel=st.deja?0:w*st.sel/100,suc=st.deja?0:w*st.suc/100,r=dose(w),epi=Object.values(r).reduce((a,b)=>a+b,0);
- $("tTitre").textContent=`${DB[st.a].n}, ${d.n.toLowerCase()}, ${g(w)} g`;
- $("oSel").textContent=g(sel);$("oSuc").textContent=g(suc);$("oEpi").textContent=g(epi);
- $("aro").innerHTML=st.mix.map(([n],i)=>`<tr><td>${esc(n)}</td><td class="n">${g(r[n])} g</td><td class="n"><button type="button" class="x" data-i="${i}" aria-label="Retirer ${esc(n)}">×</button></td></tr>`).join("");
+ $("tTitre").textContent=`${DB[st.a].n}, ${d.n.toLowerCase()}, ${gr(w)} g`;
+ $("oSel").textContent=gr(sel);$("oSuc").textContent=gr(suc);$("oEpi").textContent=gr(epi);
+ $("aro").innerHTML=st.mix.map(([n],i)=>`<tr><td>${esc(n)}</td><td class="n">${gr(r[n])} g</td><td class="n"><button type="button" class="x" data-i="${i}" aria-label="Retirer ${esc(n)}">×</button></td></tr>`).join("");
  $("add").innerHTML='<option value="">Ajouter un aromate…</option>'+ALL.filter(n=>!st.mix.some(m=>m[0]===n)).map(n=>`<option>${esc(n)}</option>`).join("");
  $("aroNote").innerHTML=d.s?`Aromates repris de <a href="${S[d.s][1]}">${S[d.s][0]}</a>, proportions ajustées au 1 %.`:"Aucune recette trouvée pour ce morceau : mélange proposé par accord de cuisine, à ton goût.";
  const pr=Math.min(Math.max(st.perte,0),90),cible=w*(1-pr/100);
- $("oCible").textContent=`${g(cible)} g`;
- $("oFour").textContent=`${g(w*(1-fr[1]/100))} à ${g(w*(1-fr[0]/100))} g`;
+ $("oCible").textContent=`${gr(cible)} g`;
+ $("oFour").textContent=`${gr(w*(1-fr[1]/100))} à ${gr(w*(1-fr[0]/100))} g`;
  const j=Math.ceil((d.k?st.ep:st.ep/2)+1),jt=`${j} jour${j>1?"s":""}`;
  $("oDuree").textContent=st.deja?"Pas de salage":jt;
  $("oBar").style.width=`${100-pr}%`;
@@ -238,12 +239,12 @@ function draw(){
  if(!st.deja&&st.sel<3)W.unshift("Moins de 3 % de sel : risque sanitaire signalé par Tompress.");
  if(!st.deja&&st.sel>5)W.unshift("Plus de 5 % de sel : viande jugée immangeable par Tompress.");
  $("warn").innerHTML=W.length?`<strong>Attention</strong><ul>${W.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:"";
- const et=[`Pèse la pièce parée : ${g(w)} g. C’est ta référence.`];
- if(st.deja)et.push(`Ne resale pas. Frotte la surface avec ${g(epi)} g d’aromates.`);
- else et.push(`Mélange ${g(sel)} g de sel, ${g(suc)} g de sucre et ${g(epi)} g d’aromates. Frotte toutes les faces et mets sous vide avec tout le mélange.`,
+ const et=[`Pèse la pièce parée : ${gr(w)} g. C’est ta référence.`];
+ if(st.deja)et.push(`Ne resale pas. Frotte la surface avec ${gr(epi)} g d’aromates.`);
+ else et.push(`Mélange ${gr(sel)} g de sel, ${gr(suc)} g de sucre et ${gr(epi)} g d’aromates. Frotte toutes les faces et mets sous vide avec tout le mélange.`,
   `Laisse ${jt} au frigo (${d.k?"avec la peau : épaisseur + 1":"épaisseur ÷ 2 + 1"}). Retourne le sachet chaque jour.`,
   "Sors la pièce, rince-la rapidement, sèche-la bien, puis laisse-la 24 h au frigo sur une grille.");
- et.push(fish?"Fais sécher au frigo, vers 5 °C, dans un linge propre changé dès qu’il est humide.":"Suspends en cave, entre 10 et 15 °C. Pèse chaque semaine.",`Prêt vers ${g(cible)} g. Ensuite, sous vide au frigo pour arrêter le séchage.`);
+ et.push(fish?"Fais sécher au frigo, vers 5 °C, dans un linge propre changé dès qu’il est humide.":"Suspends en cave, entre 10 et 15 °C. Pèse chaque semaine.",`Prêt vers ${gr(cible)} g. Ensuite, sous vide au frigo pour arrêter le séchage.`);
  $("etapes").innerHTML=et.map(x=>`<li>${esc(x)}</li>`).join("");
  try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}
 }
