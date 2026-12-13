@@ -39,6 +39,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}
 td,th{padding:7px 4px;border-bottom:1px solid var(--line);text-align:left}
 td.n,th.n{text-align:right;white-space:nowrap}
 .target{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:baseline;margin:18px 0 6px;padding:14px 0;border-block:2px solid var(--ink)}
+.big b,.target b,.target strong,td.n{white-space:nowrap}
 .target b{font:800 clamp(30px,4.5vw,44px)/1 Archivo,sans-serif}
 .bar{height:14px;background:var(--line);border-radius:7px;overflow:hidden;margin:8px 0 4px}
 .bar i{display:block;height:100%;background:var(--red)}
@@ -75,7 +76,7 @@ footer{border-top:1px solid var(--line)}
 <label>Morceau</label>
 <div class="prod cuts" id="cut" role="group" aria-label="Morceau"></div>
 <div class="row">
-<div><label for="poids">Poids initial (g)</label><input id="poids" type="number" inputmode="decimal" min="1" step="any"></div>
+<div><label for="poids">Poids initial (g)</label><input id="poids" type="text" inputmode="decimal" autocomplete="off"></div>
 <div><label for="ep">Épaisseur (cm)</label><input id="ep" type="number" inputmode="decimal" min="0.5" step="0.5"></div>
 </div>
 <label class="chk"><input id="deja" type="checkbox">Ma pièce est déjà salée (par exemple avant fumage)</label>
@@ -201,7 +202,8 @@ try{
 const cur=()=>DB[st.a].c[st.c];
 if(!Array.isArray(st.mix))st.mix=copy(cur().a);
 const g=x=>x<10?(Math.round(x*10)/10).toString().replace(".",","):Math.round(x).toString();
-const gr=x=>x.toFixed(2).replace(".",",");
+const gr=x=>x.toLocaleString("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2});
+const num=v=>Math.max(parseFloat(String(v).replace(/\s/g,"").replace(",","."))||0,0);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const btn=(o,sel)=>Object.entries(o).map(([k,v])=>`<button type="button" data-k="${k}" aria-pressed="${k===sel}">${v.n}</button>`).join("");
 // les aromates puissants sont plafonnés, le reste se partage le solde
@@ -211,7 +213,7 @@ function dose(w){
  for(const [n,p] of st.mix)if(!CAP[n])r[n]=left*p/soft;
  return r;
 }
-function fill(){F.forEach(f=>$(f).value=st[f]);$("deja").checked=st.deja}
+function fill(){F.forEach(f=>$(f).value=f==="poids"?gr(st.poids):st[f]);$("deja").checked=st.deja}
 function draw(){
  const d=cur(),fish=DB[st.a].fish,w=st.poids,fr=d.f||[30,40];
  $("ani").innerHTML=btn(DB,st.a);$("cut").innerHTML=btn(DB[st.a].c,st.c);
@@ -255,7 +257,9 @@ $("aro").addEventListener("click",e=>{const b=e.target.closest("button");if(b){s
 $("add").addEventListener("change",e=>{const n=e.target.value;if(n){st.mix.push([n,CAP[n]?CAP[n]*100:25]);draw()}});
 $("reset").addEventListener("click",()=>{st.mix=copy(cur().a);draw()});
 $("deja").addEventListener("change",e=>{st.deja=e.target.checked;draw()});
-F.forEach(f=>$(f).addEventListener("input",()=>{st[f]=Math.max(parseFloat($(f).value)||0,0);draw()}));
+F.forEach(f=>$(f).addEventListener("input",()=>{st[f]=num($(f).value);draw()}));
+$("poids").addEventListener("focus",e=>e.target.select());
+$("poids").addEventListener("blur",()=>{$("poids").value=gr(st.poids)});
 fill();draw();
 }
 </script>
